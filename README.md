@@ -6,10 +6,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/soham2710/scs-rag-collision-pruner)](https://github.com/soham2710/scs-rag-collision-pruner/releases)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Plotly%20Dashboard-14b8a6)](https://soham2710.github.io/scs-rag-collision-pruner/)
+[![HF Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-Live%20Demo%20%26%20Charts-blue)](https://huggingface.co/spaces/soham27/scs-rag-collision-pruner-demo)
 [![Wiki](https://img.shields.io/badge/GitHub%20Wiki-Documentation-3b82f6)](https://github.com/soham2710/scs-rag-collision-pruner/wiki)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-soham27%2Fscs--rag--collision--pruner-yellow)](https://huggingface.co/soham27/scs-rag-collision-pruner)
 
-**Live Interactive Dashboard (Plotly):** https://soham2710.github.io/scs-rag-collision-pruner/  
+**Live Interactive Dashboard (Plotly):** https://soham2710.github.io/scs-rag-collision-pruner/ | **HF Space:** https://huggingface.co/spaces/soham27/scs-rag-collision-pruner-demo  
 **Paper (v2.0 PDF):** [Shadowed_in_Vector_Space.pdf](https://huggingface.co/soham27/scs-rag-collision-pruner/blob/main/Shadowed_in_Vector_Space.pdf) | **One-Pager:** [ONE_PAGER.md](ONE_PAGER.md) | **Wiki Source:** [docs/wiki/Home.md](docs/wiki/Home.md)
 
 When a corpus contains several versions of the same document, dense retrievers return both the current and obsolete versions, and the generator may answer from the obsolete one.
