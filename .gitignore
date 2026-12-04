@@ -28,3 +28,6 @@ checkpoints/
 
 # Large logs
 *.log
+
+# Frozen v1.0.0 Zenodo archival tarball/PDF bundle
+zenodo_upload_v1.0.0/

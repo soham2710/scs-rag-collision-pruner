@@ -3,6 +3,8 @@
 Welcome to the wiki for **Shadowed in Vector Space** (`scs-pruner` v2.0) — zero-label detection and resolution of stale version collisions in RAG pipelines.
 
 - **Main Repository:** https://github.com/soham2710/scs-rag-collision-pruner
+- **Interactive Plotly Dashboard (GitHub Pages):** https://soham2710.github.io/scs-rag-collision-pruner/
+- **One-Pager:** [ONE_PAGER.md](https://github.com/soham2710/scs-rag-collision-pruner/blob/main/ONE_PAGER.md)
 - **Hugging Face:** https://huggingface.co/soham27/scs-rag-collision-pruner
 - **Paper (v2.0 PDF):** [Shadowed_in_Vector_Space.pdf](https://huggingface.co/soham27/scs-rag-collision-pruner/blob/main/Shadowed_in_Vector_Space.pdf)
 - **Single Source of Truth:** [`RESULTS_REGISTRY.md`](https://github.com/soham2710/scs-rag-collision-pruner/blob/main/RESULTS_REGISTRY.md)

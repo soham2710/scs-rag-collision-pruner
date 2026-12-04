@@ -5,7 +5,12 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24243871.svg)](https://doi.org/10.5281/zenodo.24243871)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/soham2710/scs-rag-collision-pruner)](https://github.com/soham2710/scs-rag-collision-pruner/releases)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Interactive%20Plotly%20Dashboard-14b8a6)](https://soham2710.github.io/scs-rag-collision-pruner/)
+[![Wiki](https://img.shields.io/badge/GitHub%20Wiki-Documentation-3b82f6)](https://github.com/soham2710/scs-rag-collision-pruner/wiki)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-soham27%2Fscs--rag--collision--pruner-yellow)](https://huggingface.co/soham27/scs-rag-collision-pruner)
+
+**Live Interactive Dashboard (Plotly):** https://soham2710.github.io/scs-rag-collision-pruner/  
+**Paper (v2.0 PDF):** [Shadowed_in_Vector_Space.pdf](https://huggingface.co/soham27/scs-rag-collision-pruner/blob/main/Shadowed_in_Vector_Space.pdf) | **One-Pager:** [ONE_PAGER.md](ONE_PAGER.md) | **Wiki Source:** [docs/wiki/Home.md](docs/wiki/Home.md)
 
 When a corpus contains several versions of the same document, dense retrievers return both the current and obsolete versions, and the generator may answer from the obsolete one.
 
@@ -96,7 +101,7 @@ print(pruner.prune(docs))  # keeps the 2025 version
 }
 ```
 
-See also the [One-Pager](ONE_PAGER.md), [GitHub Pages site](docs/index.html), and [Wiki Home](docs/wiki/Home.md).
+See also the [Interactive Plotly Dashboard (GitHub Pages)](https://soham2710.github.io/scs-rag-collision-pruner/), [One-Pager](ONE_PAGER.md), [GitHub Wiki](https://github.com/soham2710/scs-rag-collision-pruner/wiki), and local [Wiki Home](docs/wiki/Home.md).
 
 Run tests, A/B recipe, and reproducible benchmarks:
 ```bash
@@ -113,6 +118,7 @@ tests/               pytest unit & adversarial edge-case suite
 bench/               full-corpus reproducible evaluation suite + HoH / StaleBench
 artifacts/           raw JSON results, v1.0.0 PDF/TeX/figures
 hf_spaces_demo/      live Gradio demo backed by LexicalSCSPruner
+docs/                GitHub Pages interactive Plotly dashboard (index.html) & Wiki pages (docs/wiki/)
 RESULTS_REGISTRY.md  single source of truth for all reported metrics
 V1_0_INVENTORY.md    frozen v1.0.0 archival manifest & discrepancy audit
 AGENTS.md            persistent agent memory & project harness
