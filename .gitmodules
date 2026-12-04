@@ -1,0 +1,6 @@
+[submodule "bench/external/HoH"]
+	path = bench/external/HoH
+	url = https://github.com/0russwest0/HoH.git
+[submodule "bench/external/StaleBench"]
+	path = bench/external/StaleBench
+	url = https://github.com/KaranSinghDev/StaleBench.git

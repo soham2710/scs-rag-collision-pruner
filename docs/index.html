@@ -4,28 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SCS* Pruner v2.0 — Stale Version Collision Resolution for RAG</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#14b8a6; --blue:#3b82f6; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
     .hero { text-align:center; padding: 24px 0 28px; border-bottom: 1px solid var(--border); }
     .badge { display:inline-block; padding:4px 12px; border-radius:999px; background:#0f766e33; color:#5eead4; font-size:13px; font-weight:600; margin-bottom:12px; }
-    h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
-    .sub { color: var(--muted); font-size: 1.08rem; max-width: 740px; margin: 0 auto 20px; }
+    h1 { font-size: 2.15rem; line-height: 1.2; margin: 0 0 12px; }
+    .sub { color: var(--muted); font-size: 1.06rem; max-width: 780px; margin: 0 auto 20px; }
     .btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
     .btn { padding: 10px 16px; border-radius: 8px; text-decoration:none; font-weight:600; font-size:14px; border:1px solid var(--border); color:var(--text); background:var(--card); }
     .btn.primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
-    h2 { margin-top: 32px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h2 { margin-top: 36px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+    .charts { display:grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-top: 16px; }
+    @media (max-width: 600px) { .charts { grid-template-columns: 1fr; } }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
     .card h3 { margin: 0 0 6px; font-size: 1.05rem; color: #5eead4; }
-    .stat { font-size: 1.6rem; font-weight: 800; color: #fff; }
+    .stat { font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .plot-box { width: 100%; height: 370px; }
+    .table-box { width: 100%; height: 320px; margin-top: 12px; }
+    .note { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
     pre { background: #030712; border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 13px; color: #e2e8f0; }
     table { width:100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     th { background: #1f2937; }
-    .fig { margin-top: 18px; text-align:center; }
+    .fig { margin-top: 22px; text-align:center; }
     .fig img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
     footer { margin-top: 40px; text-align:center; color: var(--muted); font-size: 13px; }
     a { color: #5eead4; }
@@ -70,12 +76,28 @@
     </tbody>
   </table>
 
+  <h2>Interactive Benchmark Results (Plotly)</h2>
+  <p class="note">Hover any bar/point for exact values, toggle series in legends, or compare metrics across all 8 baselines in the interactive table below. Source: <code>RESULTS_REGISTRY.md</code>.</p>
+
+  <div class="charts">
+    <div class="card"><div id="chart-auroc" class="plot-box"></div></div>
+    <div class="card"><div id="chart-8algo" class="plot-box"></div></div>
+    <div class="card"><div id="chart-scale" class="plot-box"></div></div>
+    <div class="card"><div id="chart-hoh" class="plot-box"></div></div>
+  </div>
+
+  <h2>Interactive Summary Matrix (8 Algorithms)</h2>
+  <div class="card">
+    <div id="plotly-table" class="table-box"></div>
+  </div>
+
   <h2>Install &amp; Run (Python + MCP Server)</h2>
 <pre>pip install "git+https://github.com/soham2710/scs-rag-collision-pruner.git#subdirectory=scs_pruner_pkg[mcp]"
 
 # MCP server for Claude Code, Cursor, Antigravity (exposes scs_prune_passages, scs_score_pair, scs_audit_corpus)
 scs-mcp</pre>
 
+  <h2>Publication Summary Figure</h2>
   <div class="fig">
     <img src="fig_v2_results.png" alt="SCS v2.0 benchmark results">
   </div>
@@ -84,5 +106,96 @@ scs-mcp</pre>
     Built by Soham Sharma (Botmartz AI Solutions Pvt Ltd) &bull; See <code>RESULTS_REGISTRY.md</code> for full raw artifact provenance.
   </footer>
 </div>
+
+<script>
+(function() {
+  const baseLayout = (title, yTitle, yRange) => ({
+    title: { text: title, font: { color: '#e5e7eb', size: 14 } },
+    paper_bgcolor: '#111827',
+    plot_bgcolor: '#0b1120',
+    font: { color: '#cbd5e1', size: 11 },
+    margin: { t: 48, r: 16, b: 56, l: 48 },
+    xaxis: { gridcolor: '#1f2937', linecolor: '#374151' },
+    yaxis: { title: yTitle, range: yRange, gridcolor: '#1f2937', linecolor: '#374151' },
+    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center', font: { size: 10 } }
+  });
+  const cfg = { responsive: true, displaylogo: false };
+
+  // 1. Multi-backbone AUROC (N=768)
+  const embedders = ['bge-m3 (1024d)', 'bge-large (1024d)', 'bge-base (768d)', 'MiniLM-L6 (384d)'];
+  Plotly.newPlot('chart-auroc', [
+    { name: 'Dense Cosine', x: embedders, y: [0.0397, 0.0271, 0.0646, 0.0307], type: 'bar', marker: { color: '#64748b' } },
+    { name: 'Phi_frame Gate', x: embedders, y: [0.6794, 0.7829, 0.7874, 0.7019], type: 'bar', marker: { color: '#3b82f6' } },
+    { name: 'Unpooled SCS (no NLI)', x: embedders, y: [0.7125, 0.8209, 0.8147, 0.7807], type: 'bar', marker: { color: '#f59e0b' } },
+    { name: 'Unpooled SCS + NLI', x: embedders, y: [0.9668, 0.9681, 0.9668, 0.9683], type: 'bar', marker: { color: '#14b8a6' } }
+  ], Object.assign(baseLayout('Collision Detection AUROC (4 Embedders, N=768)', 'AUROC', [0, 1.05]), { barmode: 'group' }), cfg);
+
+  // 2. 8-Algorithm Comparison (Qwen2.5-1.5B)
+  const algos = ['Vanilla', 'MMR', 'Time-Decay', 'Sim-Dedup', 'BGE-Rerank', 'EmbedSCS', 'LexicalSCS', 'Unpooled+NLI'];
+  Plotly.newPlot('chart-8algo', [
+    { name: 'StaleBench Fresh %', x: algos, y: [53.1, 41.7, 81.3, 57.3, 41.7, 85.4, 85.4, 85.4], type: 'bar', marker: { color: '#14b8a6' } },
+    { name: 'Misleading TS Fresh %', x: algos, y: [50.0, 87.5, 6.3, 0.0, 87.5, 0.0, 93.8, 93.8], type: 'bar', marker: { color: '#3b82f6' } },
+    { name: 'Complementary DocRet %', x: algos, y: [81.3, 100.0, 0.0, 0.0, 100.0, 0.0, 81.3, 81.3], type: 'bar', marker: { color: '#a855f7' } }
+  ], Object.assign(baseLayout('8-Algorithm Guardrail Tradeoff (Qwen2.5-1.5B)', 'Accuracy (%)', [0, 108]), { barmode: 'group' }), cfg);
+
+  // 3. Generator Scaling (0.5B - 20B)
+  const scales = ['0.5B', '1.5B', '4B', '14B', '20B'];
+  Plotly.newPlot('chart-scale', [
+    { name: 'Vanilla RAG', x: scales, y: [50.0, 53.1, 50.0, 31.3, 39.6], mode: 'lines+markers', line: { color: '#ef4444', width: 2 } },
+    { name: 'MMR', x: scales, y: [37.5, 41.7, 41.7, 10.4, 31.3], mode: 'lines+markers', line: { color: '#f97316', dash: 'dot', width: 2 } },
+    { name: 'Time-Decay', x: scales, y: [79.2, 81.3, 75.0, 75.0, 75.0], mode: 'lines+markers', line: { color: '#3b82f6', width: 2 } },
+    { name: 'LexicalSCS', x: scales, y: [81.3, 85.4, 85.4, 85.4, 85.4], mode: 'lines+markers', line: { color: '#14b8a6', width: 3 } },
+    { name: 'Unpooled+NLI+CGP', x: scales, y: [81.3, 85.4, 85.4, 85.4, 85.4], mode: 'lines+markers', line: { color: '#a855f7', dash: 'dash', width: 2 } }
+  ], baseLayout('Generator Model Scaling on StaleBench (0.5B–20B)', 'Fresh Answer (%)', [0, 100]), cfg);
+
+  // 4. 10,000-Passage HoH-QAs Naturalistic RAG
+  const hohAlgos = ['Vanilla', 'MMR', 'Time-Decay', 'LexicalSCS', 'EmbedSCS', 'Unpooled+NLI'];
+  Plotly.newPlot('chart-hoh', [
+    { name: 'Single-Update Fresh %', x: hohAlgos, y: [36.0, 36.0, 26.0, 58.0, 64.0, 60.0], type: 'bar', marker: { color: '#14b8a6' } },
+    { name: 'Multi-Version Fresh %', x: hohAlgos, y: [22.9, 22.9, 22.9, 48.6, 57.1, 51.4], type: 'bar', marker: { color: '#3b82f6' } },
+    { name: 'Non-Conflict DocRet %', x: hohAlgos, y: [96.5, 96.5, 96.5, 100.0, 93.1, 96.5], type: 'bar', marker: { color: '#22c55e' } }
+  ], Object.assign(baseLayout('10,000-Passage Naturalistic HoH-QAs (qwen2.5:14b)', 'Accuracy / Retention (%)', [0, 108]), { barmode: 'group' }), cfg);
+
+  // 5. Interactive Summary Table
+  Plotly.newPlot('plotly-table', [{
+    type: 'table',
+    header: {
+      values: [
+        '<b>Method</b>',
+        '<b>StaleBench Fresh%</b>',
+        '<b>Misleading TS Fresh%</b>',
+        '<b>Compl. DocRet%</b>',
+        '<b>10k HoH Single%</b>',
+        '<b>10k HoH Multi%</b>',
+        '<b>10k Non-Conflict%</b>'
+      ],
+      align: 'left',
+      fill: { color: '#1f2937' },
+      font: { color: '#5eead4', size: 12 },
+      line: { color: '#374151', width: 1 },
+      height: 32
+    },
+    cells: {
+      values: [
+        ['Vanilla RAG', 'MMR', 'Time-Decay', 'Sim-Dedup', 'BGE-Rerank', 'EmbedSCS', 'LexicalSCS', 'Unpooled+NLI'],
+        ['53.1%', '41.7%', '81.3%', '57.3%', '41.7%', '85.4%', '85.4%', '85.4%'],
+        ['50.0%', '87.5%', '6.3%', '0.0%', '87.5%', '0.0%', '93.8%', '93.8%'],
+        ['81.3%', '100.0%', '0.0%', '0.0%', '100.0%', '0.0%', '81.3%', '81.3%'],
+        ['36.0%', '36.0%', '26.0%', '—', '—', '64.0%', '58.0%', '60.0%'],
+        ['22.9%', '22.9%', '22.9%', '—', '—', '57.1%', '48.6%', '51.4%'],
+        ['96.5%', '96.5%', '96.5%', '—', '—', '93.1%', '100.0%', '96.5%']
+      ],
+      align: 'left',
+      fill: { color: ['#0f172a', '#111827'] },
+      font: { color: '#e5e7eb', size: 12 },
+      line: { color: '#1f2937', width: 1 },
+      height: 28
+    }
+  }], {
+    paper_bgcolor: '#111827',
+    margin: { t: 8, r: 8, b: 8, l: 8 }
+  }, cfg);
+})();
+</script>
 </body>
 </html>
