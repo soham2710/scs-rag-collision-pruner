@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCS* Pruner v2.0 — Stale Version Collision Resolution for RAG</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#14b8a6; --blue:#3b82f6; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    .hero { text-align:center; padding: 24px 0 28px; border-bottom: 1px solid var(--border); }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; background:#0f766e33; color:#5eead4; font-size:13px; font-weight:600; margin-bottom:12px; }
+    h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
+    .sub { color: var(--muted); font-size: 1.08rem; max-width: 740px; margin: 0 auto 20px; }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .btn { padding: 10px 16px; border-radius: 8px; text-decoration:none; font-weight:600; font-size:14px; border:1px solid var(--border); color:var(--text); background:var(--card); }
+    .btn.primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
+    h2 { margin-top: 32px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; color: #5eead4; }
+    .stat { font-size: 1.6rem; font-weight: 800; color: #fff; }
+    pre { background: #030712; border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 13px; color: #e2e8f0; }
+    table { width:100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #1f2937; }
+    .fig { margin-top: 18px; text-align:center; }
+    .fig img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+    footer { margin-top: 40px; text-align:center; color: var(--muted); font-size: 13px; }
+    a { color: #5eead4; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">scs-pruner v2.0 &bull; MIT License &bull; Python + PyTorch + MCP</div>
+    <h1>Shadowed in Vector Space</h1>
+    <p class="sub">Zero-label detection and pruning of stale version collisions in RAG pipelines—verified across 4 embedders, 8 algorithms, 5 generator scales (0.5B–20B), and 10,000 real Wikipedia revision passages.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/soham2710/scs-rag-collision-pruner">GitHub Repository</a>
+      <a class="btn" href="https://huggingface.co/soham27/scs-rag-collision-pruner/blob/main/Shadowed_in_Vector_Space.pdf">Read v2.0 Paper (PDF)</a>
+      <a class="btn" href="https://huggingface.co/soham27/scs-rag-collision-pruner">Hugging Face Repo</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.24243871">Zenodo v1.0.0 Archive</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="stat">85.4% / 0.0% stale</div>
+      <p>StaleBench accuracy across <code>1.5B</code>, <code>4B</code>, <code>14B</code> &amp; <code>20B</code> generators (vs <code>10.4%–31.3%</code> for <code>qwen2.5:14b</code> with MMR/Vanilla).</p>
+    </div>
+    <div class="card">
+      <div class="stat">0.967–0.968 AUROC</div>
+      <p>Frame-gated NLI collision detection across 4 embedders (<code>384d</code>–<code>1024d</code>) with <code>0.00%</code> benign-equivalence false positives.</p>
+    </div>
+    <div class="card">
+      <div class="stat">96.9–100% Retention</div>
+      <p>Zero collateral damage on non-conflict Wikipedia controls across 10,000 passages via structural section &amp; named-entity guards.</p>
+    </div>
+  </div>
+
+  <h2>Three Separated Tools</h2>
+  <table>
+    <thead><tr><th>Class</th><th>Mechanism</th><th>Prune Latency</th><th>When to Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>LexicalSCSPruner</code></td><td>Token Jaccard + sequence sim + unit normalization + section/entity guards + archival cues</td><td>0.5–4.7 ms (CPU)</td><td>Safest production default; protects complementary sections &amp; resists bad timestamps</td></tr>
+      <tr><td><code>EmbeddingSCSPruner</code></td><td>Vectorized dense cosine + exact batch token-ID set Jaccard + length parity</td><td>0.8–1.4 ms (GPU)</td><td>High-recall pruning on clean-timestamp corpora (<code>64–65%</code> fresh / <code>8%</code> stale on 10k HoH)</td></tr>
+      <tr><td><code>UnpooledTokenSCSDetector</code> + <code>CGP</code></td><td>&Phi;<sub>frame</sub> cosine gate + top-m unpooled divergence + optional NLI + Collision Graph Pruning</td><td>~17–36 ms (GPU)</td><td>Semantic/entity contradictions without numeric cues</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Install &amp; Run (Python + MCP Server)</h2>
+<pre>pip install "git+https://github.com/soham2710/scs-rag-collision-pruner.git#subdirectory=scs_pruner_pkg[mcp]"
+
+# MCP server for Claude Code, Cursor, Antigravity (exposes scs_prune_passages, scs_score_pair, scs_audit_corpus)
+scs-mcp</pre>
+
+  <div class="fig">
+    <img src="../artifacts/fig_v2_results.png" alt="SCS v2.0 benchmark results">
+  </div>
+
+  <footer>
+    Built by Soham Sharma (Botmartz AI Solutions Pvt Ltd) &bull; See <code>RESULTS_REGISTRY.md</code> for full raw artifact provenance.
+  </footer>
+</div>
+</body>
+</html>

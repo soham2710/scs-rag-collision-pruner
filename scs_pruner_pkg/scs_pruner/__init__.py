@@ -1,15 +1,30 @@
 """
 SCS* Pruner: Zero-Label Collision Detection & Pruning for Retrieval-Augmented Generation.
 
-Paper: Shadowed in Vector Space: Zero-Label Detection and Resolution of Stale Version Collisions in RAG
-Zenodo DOI: 10.5281/zenodo.24243871
+Explicitly separates the three systems:
+  - LexicalSCSPruner (alias SCSPruner): Zero-dependency CPU lexical + canonical fact pruner.
+  - EmbeddingSCSPruner (alias PyTorchSCSPruner): Vectorized PyTorch dense + token-ID overlap pruner.
+  - UnpooledTokenSCSDetector + CollisionGraphPruner: Unpooled token-state research detector + CGP.
 """
 
 from .core import (
+    LexicalSCSPruner,
     SCSPruner,
+    EmbeddingSCSPruner,
     PyTorchSCSPruner,
 )
 from .audit import SCSAudit
+from .normalizer import (
+    LocaleNeutralFactExtractor,
+    TemporalEvidence,
+    extract_temporal_cues,
+    resolve_newer_index,
+)
+from .unpooled import (
+    UnpooledTokenSCSDetector,
+    CollisionGraphPruner,
+    PairScoreBreakdown,
+)
 
 try:
     from .core import LangChainSCSCompressor
@@ -21,12 +36,21 @@ try:
 except (ImportError, AttributeError):
     LlamaIndexSCSPostprocessor = None
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __all__ = [
+    "LexicalSCSPruner",
     "SCSPruner",
+    "EmbeddingSCSPruner",
     "PyTorchSCSPruner",
+    "UnpooledTokenSCSDetector",
+    "CollisionGraphPruner",
+    "PairScoreBreakdown",
+    "LocaleNeutralFactExtractor",
+    "TemporalEvidence",
+    "extract_temporal_cues",
+    "resolve_newer_index",
     "SCSAudit",
     "LangChainSCSCompressor",
     "LlamaIndexSCSPostprocessor",
-    "__version__"
+    "__version__",
 ]

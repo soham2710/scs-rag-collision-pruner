@@ -1,3 +1,4 @@
 [console_scripts]
 scs = scs_pruner.cli:main
 scs-audit = scs_pruner.cli:audit_main
+scs-mcp = scs_pruner.mcp_server:main

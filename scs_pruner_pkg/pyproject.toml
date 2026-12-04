@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scs-pruner"
-version = "1.0.0"
+version = "2.0.0"
 description = "Zero-Label Collision Detection & Pruning of Stale Documents in RAG"
 readme = "README.md"
 authors = [{ name = "Soham Sharma", email = "soham@botmartz.com" }]
@@ -25,11 +25,13 @@ dependencies = [
 torch = ["torch>=2.0.0"]
 langchain = ["langchain-core>=0.1.0"]
 llamaindex = ["llama-index-core>=0.10.0"]
-all = ["torch>=2.0.0", "langchain-core>=0.1.0", "llama-index-core>=0.10.0"]
+mcp = ["mcp>=1.0.0"]
+all = ["torch>=2.0.0", "langchain-core>=0.1.0", "llama-index-core>=0.10.0", "mcp>=1.0.0"]
 
 [project.scripts]
 scs = "scs_pruner.cli:main"
 scs-audit = "scs_pruner.cli:audit_main"
+scs-mcp = "scs_pruner.mcp_server:main"
 
 [project.urls]
 Repository = "https://github.com/soham2710/scs-rag-collision-pruner"

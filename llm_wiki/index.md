@@ -10,10 +10,10 @@ Welcome to the **Autonomous Research Knowledge Base** documenting the rigorous a
 - [[05_vLLM_PagedAttention_and_Speculative_Decoding|Dual-GPU vLLM Architecture & Speculative Decoding Benchmarks]]
 - [[06_LLM_Council_Continuous_Loop_Transcript|Karpathy 3-Stage LLM Council Multi-Turn Transcript]]
 - [[07_Full_Research_Paper_Shadowed_in_Vector_Space_v2|Camera-Ready Research Paper ]]
+- [[12_V2_Cleanup_and_Verification_Report|SCS* v2.0 Cleanup, Audit & Reproducible Verification Report]]
 
-## Summary of Verified Empirical Metrics
-- **Original Leaky AUROC**: 0.8014 vs **Zero-Leakage AUROC**: 0.6996
-- **Vanilla Dense RAG**: 52.1% Fresh Acc | 31.8% Stale Answer Rate
-- **MMR Diversity RAG**: 37.0% Fresh Acc | 47.9% Stale Answer Rate
-- **SCS Collision Pruner (Ours)**: **86.5% Fresh Acc** | **0.0% Stale Answer Rate**
-- **Statistical Significance**: Wilcoxon p-value = 4.51e-16 (vs Vanilla), 1.90e-22 (vs MMR)
+## Summary of Verified Empirical Metrics (v2.0 — see `RESULTS_REGISTRY.md`)
+- **Pairwise Zero-Regex Detection (`N=768`):** `Unpooled + NLI` **0.9668 AUROC** (`0.00%` benign FPR) vs `Unpooled Pure Neural (no NLI)` 0.0397 AUROC vs `LexicalSCSPruner` 0.7028 AUROC
+- **StaleBench Full-Corpus (`96` queries, clean metadata):** Vanilla 56.2% Fresh (37.5% stale) | MMR 43.8% Fresh (56.2% stale) | `LexicalSCSPruner` & `Unpooled + NLI + CGP` **85.4% Fresh (0.0% stale)**
+- **HoH Full Pooled Corpus (`80` queries):** Vanilla 28.7% Fresh (52.5% stale) | `EmbeddingSCSPruner` **82.5% Fresh (0.0% stale)** | `LexicalSCSPruner` 76.2% Fresh (7.5% stale)
+- **Safety Controls:** `LexicalSCSPruner` & `Unpooled + NLI + CGP` have 0% collateral over-pruning on complementary sections (`75.0%` retention matching Vanilla) and `87.5%` Fresh / `0.0%` Stale on misleading timestamps (`EmbeddingSCSPruner` fails both at `0.0%`).
